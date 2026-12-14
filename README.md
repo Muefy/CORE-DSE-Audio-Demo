@@ -12,10 +12,10 @@ Direction of arrival (DOA) is a natural cue for multichannel directional speech 
 
 | Section | Samples and comparisons |
 | --- | --- |
+| [Real Recordings](https://muefy.github.io/CORE-DSE-Audio-Demo/#real-recordings) | Three speakers read different passages in Mandarin at the same time. Listen to the mixture, then compare each speaker’s close-talking speech and 50 ms far-field reference with the SpatialNet-CORE output. |
 | [Simulated (Easy)](https://muefy.github.io/CORE-DSE-Audio-Demo/#easy-samples) | Three samples from the 2D-spatialized dataset, comparing JNF-SSF, JNF-Concat, JNF-SoundCompass-Fusion, and JNF-CORE alongside the unprocessed mixture and clean reference. |
 | [Simulated (Hard)](https://muefy.github.io/CORE-DSE-Audio-Demo/#hard-samples) | Three samples from the 3D-spatialized dataset with 2, 3, and 5 speakers, comparing SpatialNet-Concat (without CE) and SpatialNet-CORE (with CE) alongside the unprocessed mixture and clean reference. |
-| [Real Recordings](https://muefy.github.io/CORE-DSE-Audio-Demo/#real-recordings) | Three simultaneous speakers in a large classroom, including two speakers approximately 5 m from the array. Each speaker is presented with close-talking speech, a 50 ms far-field reference, SpatialNet-Concat (without CE), and SpatialNet-CORE (with CE). |
 
-All models used for the real recording were trained on the simulated datasets described in the paper, without fine-tuning on real recordings. The far-field reference is obtained by projecting the close-talking speech onto the reference microphone using a 50 ms FIR filter; it serves as the extraction target. Data collection is ongoing, and further details will be presented in future work.
+We trained SpatialNet-CORE on the simulated data described in the paper without fine-tuning on real recordings. Each speaker’s close-talking speech was projected onto the far-field reference microphone (channel 0) using an FIR filter truncated to 50 ms. This is the target signal for SpatialNet-CORE.
 
 The simulated samples report PESQ, ESTOI, and SI-SDR for the enhanced outputs, with DNSMOS scores available through **Show DNSMOS**. The real recording reports **P808_MOS** for each enhanced output. Spectrograms can be clicked to seek within the corresponding audio track.

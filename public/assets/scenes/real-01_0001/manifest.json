@@ -1,0 +1,82 @@
+{
+  "id": "real-01_0001",
+  "startS": 0,
+  "durationS": 8.8,
+  "scoreDurationS": 10,
+  "sampleRateHz": 16000,
+  "mixture": {
+    "audio": "01_0001_mic0.wav",
+    "spectrogram": "01_0001_mic0_spectrogram.webp"
+  },
+  "speakers": [
+    {
+      "id": "ID1",
+      "index": 1,
+      "azimuthDeg": 104.0,
+      "elevationDeg": 0.51,
+      "distanceM": 5.64,
+      "transcript": "我家有一个大花园，这花园里蜂子、蝴蝶、蜻蜓、蚂蚱，样样都有。蝴蝶有白蝴蝶、黄蝴蝶。",
+      "nearField": {
+        "audio": "ID1/01_0001_ID1_aligned_close.wav",
+        "spectrogram": "ID1/01_0001_ID1_aligned_close_spectrogram.webp"
+      },
+      "farField": {
+        "audio": "ID1/01_0001_ID1_early_reb_ref.wav",
+        "spectrogram": "ID1/01_0001_ID1_early_reb_ref_spectrogram.webp"
+      },
+      "core": {
+        "audio": "ID1/01_0001_ID1_early_reb_est_SpatialNet_CORE_Lw.wav",
+        "spectrogram": "ID1/01_0001_ID1_early_reb_est_SpatialNet_CORE_Lw_spectrogram.webp",
+        "metrics": {
+          "P808_MOS": 3.51931
+        }
+      }
+    },
+    {
+      "id": "ID2",
+      "index": 2,
+      "azimuthDeg": 125.0,
+      "elevationDeg": 0.63,
+      "distanceM": 4.532,
+      "transcript": "别的花木萌芽都迟，我的水仙尤其迟。它来到我家以后，接连遭了几次灾难。起初，寓所里…",
+      "nearField": {
+        "audio": "ID2/01_0001_ID2_aligned_close.wav",
+        "spectrogram": "ID2/01_0001_ID2_aligned_close_spectrogram.webp"
+      },
+      "farField": {
+        "audio": "ID2/01_0001_ID2_early_reb_ref.wav",
+        "spectrogram": "ID2/01_0001_ID2_early_reb_ref_spectrogram.webp"
+      },
+      "core": {
+        "audio": "ID2/01_0001_ID2_early_reb_est_SpatialNet_CORE_Lw.wav",
+        "spectrogram": "ID2/01_0001_ID2_early_reb_est_SpatialNet_CORE_Lw_spectrogram.webp",
+        "metrics": {
+          "P808_MOS": 3.71085
+        }
+      }
+    },
+    {
+      "id": "ID3",
+      "index": 3,
+      "azimuthDeg": 214.0,
+      "elevationDeg": 10.63,
+      "distanceM": 2.439,
+      "transcript": "但我也曾问心，为什么喜欢杨柳？到底与杨柳树有什么深缘？却始终想不出答案。原来这完全是偶然的。",
+      "nearField": {
+        "audio": "ID3/01_0001_ID3_aligned_close.wav",
+        "spectrogram": "ID3/01_0001_ID3_aligned_close_spectrogram.webp"
+      },
+      "farField": {
+        "audio": "ID3/01_0001_ID3_early_reb_ref.wav",
+        "spectrogram": "ID3/01_0001_ID3_early_reb_ref_spectrogram.webp"
+      },
+      "core": {
+        "audio": "ID3/01_0001_ID3_early_reb_est_SpatialNet_CORE_Lw.wav",
+        "spectrogram": "ID3/01_0001_ID3_early_reb_est_SpatialNet_CORE_Lw_spectrogram.webp",
+        "metrics": {
+          "P808_MOS": 3.68369
+        }
+      }
+    }
+  ]
+}

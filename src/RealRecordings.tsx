@@ -1,10 +1,11 @@
-// 展示单个实录场景的混合观测、三位说话人的四路对照与中文标注。
-// 两组增强输出分别来自 without CE 和 with CE 目录，仅显示 P808_MOS。
+// 展示 RealMC 三人实录中的两种参考和 SpatialNet-CORE 输出，仅读取模型的 P808_MOS。
 // 清单独立加载并可重试，图片和原生播放器复用主试听区的缓存与播放逻辑。
-// 外层折叠容器负责标题、锚点和首次挂载，本组件保留实录展示内容。
-// 混合观测前说明实录条件、仿真训练设置及三种参考音轨的构造方式。
 import type { ReactNode } from "react";
 import { optimizedImageUrl } from "./imageAssets";
+
+const realSceneId = "real-01_0001";
+const excerptDurationS = 8.8;
+const scoreDurationS = 10;
 
 interface RealMedia {
   audio: string;
@@ -21,12 +22,13 @@ interface RealSpeaker {
   transcript: string;
   nearField: RealMedia;
   farField: RealMedia;
-  withoutCe: RealMedia;
-  withCe: RealMedia;
+  core: RealMedia;
 }
 
 export interface RealRecording {
-  id: "real1";
+  id: typeof realSceneId;
+  startS: number;
+  scoreDurationS: number;
   durationS: number;
   sampleRateHz: number;
   mixture: RealMedia;
@@ -56,10 +58,10 @@ let recordingRequest: Promise<RealRecording> | undefined;
 
 /** 拼接实录资产路径，兼容本地预览和仓库子路径部署。 */
 function realAssetUrl(relativePath: string): string {
-  return `${import.meta.env.BASE_URL}assets/scenes/real1/${relativePath}`;
+  return `${import.meta.env.BASE_URL}assets/scenes/${realSceneId}/${relativePath}`;
 }
 
-/** 校验三位说话人的顺序、十五秒时长与完整资源，避免误配参考语音。 */
+/** 核对试听区间和完整评分时长，避免误配参考语音。 */
 function parseRecording(raw: unknown): RealRecording {
   const recording = raw as RealRecording;
   const finite = (value: unknown) => typeof value === "number" && Number.isFinite(value);
@@ -67,15 +69,15 @@ function parseRecording(raw: unknown): RealRecording {
     typeof path === "string" && path.length > 0 && !path.startsWith("/") && !path.includes("..") && !path.includes(":") && !path.includes("\\")
   );
   if (
-    recording?.id !== "real1" || recording.durationS !== 15 || recording.sampleRateHz !== 16000 ||
+    recording?.id !== realSceneId || recording.startS !== 0 || recording.durationS !== excerptDurationS ||
+    recording.scoreDurationS !== scoreDurationS || recording.sampleRateHz !== 16000 ||
     !media(recording.mixture) || !Array.isArray(recording.speakers) || recording.speakers.length !== 3 ||
     recording.speakers.some((speaker, index) =>
       speaker.id !== `ID${index + 1}` || speaker.index !== index + 1 ||
       !finite(speaker.azimuthDeg) || !finite(speaker.elevationDeg) || !finite(speaker.distanceM) ||
       typeof speaker.transcript !== "string" || !speaker.transcript.trim() ||
       !media(speaker.nearField) || !media(speaker.farField) ||
-      !media(speaker.withoutCe) || !media(speaker.withCe) ||
-      !finite(speaker.withoutCe.metrics?.P808_MOS) || !finite(speaker.withCe.metrics?.P808_MOS)
+      !media(speaker.core) || !finite(speaker.core.metrics?.P808_MOS)
     )
   ) throw new Error("Real recording metadata is incomplete or the speaker order is invalid.");
   return recording;
@@ -97,41 +99,40 @@ export function loadRealRecording(retry = false): Promise<RealRecording> {
   return recordingRequest;
 }
 
-/** 只向统一调度器注册十三条展示音轨及对应图片，不读取六通道源音频。 */
+/** 只向统一调度器注册十条展示音轨及对应图片，不读取六通道源音频。 */
 export function realRecordingMedia(recording: RealRecording): { images: string[]; audio: string[] } {
-  const media = [recording.mixture, ...recording.speakers.flatMap((speaker) => [speaker.nearField, speaker.farField, speaker.withoutCe, speaker.withCe])];
+  const media = [recording.mixture, ...recording.speakers.flatMap((speaker) => [speaker.nearField, speaker.farField, speaker.core])];
   return {
     images: media.map((entry) => optimizedImageUrl(realAssetUrl(entry.spectrogram))),
     audio: media.map((entry) => realAssetUrl(entry.audio)),
   };
 }
 
-/** 构建具有独立进度和明确说话人标签的十五秒实录音轨。 */
+/** 构建具有独立进度和明确说话人标签的实录音轨。 */
 function realTrack(recording: RealRecording, media: RealMedia, key: string, label: string, kind: RealTrack["kind"], speaker?: RealSpeaker): RealTrack {
   return {
-    key: `real1:${key}`,
+    key: `${recording.id}:${key}`,
     label,
     accessibilityLabel: speaker ? `Speaker ${speaker.index} ${label}` : `Real recording ${label}`,
     kind,
     audio: realAssetUrl(media.audio),
     spectrogram: optimizedImageUrl(realAssetUrl(media.spectrogram)),
     durationS: recording.durationS,
-    p808Mos: media.metrics?.P808_MOS,
+    p808Mos: kind === "enhanced" ? media.metrics?.P808_MOS : undefined,
   };
 }
 
-/** 以居中混合卡和逐说话人两行四卡展示实录，不引入额外播放状态。 */
+/** 在每位说话人的两种参考语音下方居中展示对应的提取结果。 */
 export default function RealRecordings({ recording, error, onRetry, renderTrack }: RealRecordingsProps) {
   return (
     <div className="real-recording-content">
       <div className="real-recording-description">
-        <p>This challenging real-world recording features <strong>three simultaneous speakers in a large classroom</strong>, two of whom are located approximately 5 m from the microphone array. <strong>All models were trained on the simulated datasets</strong> described in the paper, without fine-tuning on real recordings, to evaluate their generalization to real-world acoustic conditions.</p>
+        <p>This challenging recording features <strong>three speakers simultaneously reading different passages in Mandarin</strong>. To test generalization to real-world conditions, we trained SpatialNet-CORE on the simulated data described in the paper without fine-tuning on real recordings.</p>
         <dl>
-          <div><dt>Unprocessed</dt><dd>The recording uses the same microphone array configuration as that used in the simulations described in the paper. The signal from the reference microphone (channel 0) is presented.</dd></div>
+          <div><dt>Unprocessed</dt><dd>The mixture was recorded at the reference microphone (channel 0) using the same array configuration as in our simulations.</dd></div>
           <div><dt>Close-talking Speech</dt><dd>Each speaker was recorded using a close-talking microphone, and the recordings were enhanced using TF-GridNet.</dd></div>
-          <div><dt>Far-field Reference (50 ms)</dt><dd>The close-talking speech is projected onto the far-field reference microphone (channel 0) using an FIR filter truncated to 50 ms. <strong>The resulting signal serves as the target for the models to recover.</strong></dd></div>
+          <div><dt>Far-field Reference (50 ms)</dt><dd>Each speaker’s close-talking speech was projected onto the far-field reference microphone (channel 0) using an FIR filter truncated to 50 ms. <strong>This is the target signal for SpatialNet-CORE.</strong></dd></div>
         </dl>
-        <p className="real-recording-status">Data collection is ongoing, and further details will be presented in our future work.</p>
       </div>
       {error ? (
         <div className="scene-message scene-message--error" role="alert"><p>{error}</p><button type="button" className="metric-toggle" onClick={onRetry}>Retry recording</button></div>
@@ -151,15 +152,14 @@ export default function RealRecordings({ recording, error, onRetry, renderTrack 
                   <dd>
                     <span className="position-coordinate">Azimuth {speaker.azimuthDeg.toFixed(1)}°</span>{" · "}
                     <span className="position-coordinate">Elevation {speaker.elevationDeg.toFixed(1)}°</span>{" · "}
-                    <span className={`position-coordinate${speaker.index < 3 ? " real-distance" : ""}`}>Distance {speaker.distanceM.toFixed(2)} m</span>
+                    <span className="position-coordinate">Distance {speaker.distanceM.toFixed(2)} m</span>
                   </dd>
                 </div>
               </dl>
               <div className="real-speaker-grid">
                 {renderTrack(realTrack(recording, speaker.nearField, `${speaker.id}:near-field`, "Close-talking Speech", "clean", speaker))}
                 {renderTrack(realTrack(recording, speaker.farField, `${speaker.id}:far-field`, "Far-field Reference (50 ms)", "clean", speaker))}
-                {renderTrack(realTrack(recording, speaker.withoutCe, `${speaker.id}:without-ce`, "SpatialNet-Concat (without CE)", "enhanced", speaker))}
-                {renderTrack(realTrack(recording, speaker.withCe, `${speaker.id}:with-ce`, "SpatialNet-CORE (with CE)", "enhanced", speaker))}
+                {renderTrack(realTrack(recording, speaker.core, `${speaker.id}:core`, "SpatialNet-CORE", "enhanced", speaker))}
               </div>
               <div className="real-transcript" aria-label={`Speaker ${speaker.index} transcript`}>
                 <span>Transcript</span>

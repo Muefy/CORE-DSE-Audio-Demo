@@ -1,4 +1,4 @@
-// 试听按 Easy、Hard、可选实录排列：实录关闭时不挂载区域或加载媒体，素材保留。
+// 试听分区与页首入口共用配置，实录关闭时不挂载区域或加载媒体。
 // 已启用区域共享原生播放器、独立进度、互斥播放和分阶段媒体预取。
 // 实录增强卡仅展示 P808_MOS；仿真保留原指标和 Easy 内部分析模式。
 // Hard 对比 SpatialNet-Concat 与 SpatialNet-CORE，分别展示不含 CE 与含 CE 的输出。
@@ -9,13 +9,12 @@ import InternalVisualizations from "./InternalVisualizations";
 import RealRecordings, { loadRealRecording, realRecordingMedia, type RealRecording } from "./RealRecordings";
 import { optimizedImageUrl } from "./imageAssets";
 import { mediaCache } from "./mediaCache";
-import { realRecordingsEnabled } from "./demoConfig";
+import { demoSections, realRecordingsEnabled } from "./demoConfig";
 
 type SceneViewMode = "audio" | "internals";
-const allDemoSectionIds = ["easy-samples", "hard-samples", "real-recordings"] as const;
-type DemoSectionId = (typeof allDemoSectionIds)[number];
-const demoSectionIds = allDemoSectionIds.filter((id) => realRecordingsEnabled || id !== "real-recordings");
-const closedSections: Record<DemoSectionId, boolean> = { "easy-samples": false, "hard-samples": false, "real-recordings": false };
+const demoSectionIds = demoSections.map(({ id }) => id);
+type DemoSectionId = (typeof demoSectionIds)[number];
+const closedSections: Record<DemoSectionId, boolean> = { "real-recordings": false, "easy-samples": false, "hard-samples": false };
 
 const sceneOptions = [
   { id: "easy-01", label: "Easy 01" },
@@ -955,17 +954,18 @@ export default function AudioDemo() {
 
   return (
     <div className="audio-demo">
-      <CollapsibleDemoSection id="easy-samples" title="Simulated (Easy)" open={openSections["easy-samples"]} onToggle={() => toggleSection("easy-samples")}>
-        {visitedSections["easy-samples"] && <SceneGroup split="Easy" scenes={scenes} sceneErrors={sceneErrors} savedPosition={savedPosition} rememberPosition={rememberPosition} onPlay={handlePlay} onPause={handlePause} onSceneChange={stopActiveAudio} onReloadScene={reloadScene} />}
-      </CollapsibleDemoSection>
-      <CollapsibleDemoSection id="hard-samples" title="Simulated (Hard)" open={openSections["hard-samples"]} onToggle={() => toggleSection("hard-samples")}>
-        {visitedSections["hard-samples"] && <SceneGroup split="Hard" scenes={scenes} sceneErrors={sceneErrors} savedPosition={savedPosition} rememberPosition={rememberPosition} onPlay={handlePlay} onPause={handlePause} onSceneChange={stopActiveAudio} onReloadScene={reloadScene} />}
-      </CollapsibleDemoSection>
-      {realRecordingsEnabled && <CollapsibleDemoSection id="real-recordings" title="Real Recordings" className="real-recordings" open={openSections["real-recordings"]} onToggle={() => toggleSection("real-recordings")}>
-        {visitedSections["real-recordings"] && <RealRecordings recording={recording} error={recordingError} onRetry={reloadRecording} renderTrack={(track) => (
-          <TrackCard track={track} showNonIntrusive={false} savedPosition={savedPosition} rememberPosition={rememberPosition} onPlay={handlePlay} onPause={handlePause} />
-        )} />}
-      </CollapsibleDemoSection>}
+      {demoSections.map(({ id, title, split }) => (
+        <CollapsibleDemoSection key={id} id={id} title={title} className={id === "real-recordings" ? id : undefined}
+          open={openSections[id]} onToggle={() => toggleSection(id)}>
+          {visitedSections[id] && (split === null ? (
+            <RealRecordings recording={recording} error={recordingError} onRetry={reloadRecording} renderTrack={(track) => (
+              <TrackCard track={track} showNonIntrusive={false} savedPosition={savedPosition} rememberPosition={rememberPosition} onPlay={handlePlay} onPause={handlePause} />
+            )} />
+          ) : (
+            <SceneGroup split={split} scenes={scenes} sceneErrors={sceneErrors} savedPosition={savedPosition} rememberPosition={rememberPosition} onPlay={handlePlay} onPause={handlePause} onSceneChange={stopActiveAudio} onReloadScene={reloadScene} />
+          ))}
+        </CollapsibleDemoSection>
+      ))}
     </div>
   );
 }

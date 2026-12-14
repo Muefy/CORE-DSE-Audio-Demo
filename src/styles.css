@@ -2,7 +2,7 @@
 /* Easy 内部八图连续排列，移除色条与中间分隔，图义说明在网格上方使用实录同款文本框。 */
 /* 语谱图和内部热力图使用矩形，外层卡片和按钮保留圆角；顶栏词组增加间距。 */
 /* 试听图保留固定比例占位并逐图淡入，错误重试只作用于当前卡片。 */
-/* 实录采用两行四路对照，前两位距离红色加粗，with CE 标题深蓝加粗，增强结果仅展示 P808_MOS。 */
+/* 实录的两种参考并排展示，单独居中的 CORE 卡与混合卡等宽，仅展示 P808_MOS。 */
 /* 三个试听区域使用互斥折叠标题，内容平滑展开；首次打开前不挂载播放器。 */
 /* 展开区预留视口高度便于标题置顶，实录条件与音轨说明放在混合观测之前。 */
 /* 各样本最后一张 proposed 试听卡使用主题蓝边框，不改变卡片及语谱图尺寸。 */
@@ -192,20 +192,19 @@ h1 { max-width: 900px; margin: 0 auto 18px; letter-spacing: -0.035em; }
 .real-recording-description, .internal-group-description { margin: 0 0 20px; padding: 20px 22px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); background: #fff; font-size: 0.9rem; line-height: 1.75; }
 .real-recording-description p, .internal-group-description p { margin: 0; }
 .internal-group-description p + p { margin-top: 12px; }
-.real-recording-description dl { display: grid; gap: 12px; margin: 16px 0; }
+.real-recording-description dl { display: grid; gap: 12px; margin: 16px 0 0; }
 .real-recording-description dt { margin-bottom: 2px; font-weight: 650; }
 .real-recording-description dd { margin: 0; }
-.real-recording-description .real-recording-status { color: var(--muted-on-tint); font-size: 0.85rem; }
 .real-mixture-grid { display: flex; justify-content: center; }
-.real-mixture-grid > .audio-track-card { width: calc((100% - 18px) / 2); }
+.real-mixture-grid > .audio-track-card, .real-speaker-grid > .audio-track-card--core { width: calc((100% - 18px) / 2); }
 .real-speaker { margin-top: 28px; }
 .real-speaker > h4 { margin: 0 0 12px; font-size: 1.05rem; font-weight: 600; }
 .real-position.acoustic-grid { grid-template-columns: minmax(0, 1fr); margin-bottom: 14px; }
 .real-speaker-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 18px; }
+.real-speaker-grid > .audio-track-card--core { grid-column: 1 / -1; justify-self: center; }
 .real-recordings .audio-track-card { padding: 14px; }
 .real-recordings .audio-track-heading { min-height: 52px; }
 .real-recordings .audio-track-heading h5 { font-size: 0.87rem; }
-.real-position .real-distance { color: #c62828; font-weight: 700; }
 .real-transcript { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 10px 18px; margin-top: 12px; padding: 14px 18px; border-radius: 10px; background: #edf2f7; }
 .real-transcript > span { color: var(--muted-on-tint); font-size: 0.79rem; font-weight: 600; }
 .real-transcript p { margin: 0; font-size: 0.9rem; line-height: 1.85; overflow-wrap: anywhere; }
@@ -341,7 +340,7 @@ h1 { max-width: 900px; margin: 0 auto 18px; letter-spacing: -0.035em; }
   .paper-figure--detail, .module-card { padding: 12px; }
   .scene-group-title { font-size: 1.08rem; }
   .scene-group { scroll-margin-top: 120px; }
-  .real-mixture-grid > .audio-track-card { width: 100%; }
+  .real-mixture-grid > .audio-track-card, .real-speaker-grid > .audio-track-card--core { width: 100%; }
   .real-speaker-grid { grid-template-columns: minmax(0, 1fr); }
   .real-recordings .audio-track-heading { min-height: 40px; }
   .real-speaker { margin-top: 24px; }
@@ -376,9 +375,9 @@ h1 { max-width: 900px; margin: 0 auto 18px; letter-spacing: -0.035em; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
+  /* 避免给原本没有过渡的子元素引入延迟，保证折叠布局和锚点定位同步。 */
+  *, *::before, *::after { transition: none !important; animation-duration: 0.01ms !important; animation-delay: 0ms !important; }
   .scene-detail, .scene-detail--switching { transform: none; }
   .scene-view { transform: none; }
-  .demo-section-panel, .demo-section-chevron { transition: none !important; }
   .audio-track-card { transform: none !important; }
 }

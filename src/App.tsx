@@ -1,8 +1,7 @@
-// 使用居中论文首屏与深蓝标题，按 Easy、Hard、可选实录顺序提供试听入口。
-// 顶栏词组留白，方法图采用无损网页图片映射。
+// 页首入口遵循试听区顺序，方法导航、概览和详情按同一开关显示。
 import { useEffect, useRef, useState } from "react";
 import AudioDemo from "./AudioDemo";
-import { realRecordingsEnabled } from "./demoConfig";
+import { demoSections, methodOverviewEnabled } from "./demoConfig";
 import { optimizedImageUrl } from "./imageAssets";
 
 type MethodPanel = "coarse-extractor" | "tfgca-lgm" | null;
@@ -103,7 +102,7 @@ export default function App() {
         </a>
         <nav aria-label="Page sections">
           <a href="#abstract">Abstract</a>
-          <a href="#method">Method</a>
+          {methodOverviewEnabled && <a href="#method">Method</a>}
           <a className="nav-audio-link" href="#audio-demo">Audio Demo</a>
         </nav>
       </header>
@@ -122,14 +121,10 @@ export default function App() {
               <a href="mailto:lujing@nju.edu.cn">lujing@nju.edu.cn</a>
             </div>
             <div className="hero-audio-links" aria-label="Listen to audio samples">
-              {[
-                { href: "#easy-samples", label: "Simulated (Easy)" },
-                { href: "#hard-samples", label: "Simulated (Hard)" },
-                { href: "#real-recordings", label: "Real Recordings" },
-              ].filter((link) => realRecordingsEnabled || link.href !== "#real-recordings").map((link) => (
-                <a key={link.href} className="hero-audio-link" href={link.href}>
+              {demoSections.map(({ id, title }) => (
+                <a key={id} className="hero-audio-link" href={`#${id}`}>
                   <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M6 3.5a.8.8 0 0 1 1.2-.7l9 6.5a.85.85 0 0 1 0 1.4l-9 6.5a.8.8 0 0 1-1.2-.7z" /></svg>
-                  {link.label}
+                  {title}
                 </a>
               ))}
             </div>
@@ -149,7 +144,7 @@ export default function App() {
           </div>
         </section>
 
-        <section className="method-section" id="method" aria-labelledby="method-title">
+        {methodOverviewEnabled && <section className="method-section" id="method" aria-labelledby="method-title">
           <div className="section-heading">
             <h2 id="method-title">Method overview</h2>
           </div>
@@ -167,7 +162,7 @@ export default function App() {
               </div>
             </div>
           </div>
-        </section>
+        </section>}
 
         <section className="demo-section" id="audio-demo" aria-labelledby="audio-demo-title">
           <div className="section-heading">
@@ -177,7 +172,7 @@ export default function App() {
           <AudioDemo />
         </section>
       </main>
-      <MethodDialog panel={methodPanel} onClose={() => setMethodPanel(null)} onPanelChange={setMethodPanel} />
+      {methodOverviewEnabled && <MethodDialog panel={methodPanel} onClose={() => setMethodPanel(null)} onPanelChange={setMethodPanel} />}
     </>
   );
 }
