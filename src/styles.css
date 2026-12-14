@@ -103,7 +103,7 @@ h1 { max-width: 900px; margin: 0 auto 18px; letter-spacing: -0.035em; }
 .authors { max-width: 900px; margin: 0 auto 10px; font-size: 0.9rem; font-weight: 550; line-height: 1.8; }
 .affiliations { color: var(--muted-on-tint); font-size: 0.8rem; line-height: 1.7; }
 .affiliations p { margin-bottom: 1px; }
-.affiliations a { display: inline-block; margin-top: 6px; color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.affiliations a { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--accent); font-size: 1.0625rem; font-weight: 400; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .hero-audio-link, .primary-button {
   display: inline-flex;
   align-items: center;
@@ -322,6 +322,7 @@ h1 { max-width: 900px; margin: 0 auto 18px; letter-spacing: -0.035em; }
   h1 { margin-bottom: 16px; }
   .authors { font-size: 0.8rem; line-height: 1.8; }
   .affiliations { font-size: 0.72rem; line-height: 1.7; }
+  .affiliations a { font-size: 0.9375rem; }
   .hero-audio-links { gap: 8px; margin-top: 16px; }
   .hero-audio-link { min-width: 0; padding: 10px 14px; font-size: 0.83rem; }
   .abstract-section, .method-section, .demo-section { padding: 22px 0; scroll-margin-top: 108px; }
